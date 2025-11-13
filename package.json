@@ -1,0 +1,19 @@
+{
+  "name": "school-cms-platform",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "backend",
+    "frontend",
+    "editor",
+    "shared"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "install:all": "pnpm install"
+  },
+  "devDependencies": {
+    "turbo": "^1.10.0"
+  }
+}

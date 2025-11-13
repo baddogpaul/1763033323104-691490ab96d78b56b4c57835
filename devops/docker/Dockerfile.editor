@@ -1,0 +1,19 @@
+FROM node:18-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+COPY editor/package*.json ./editor/
+
+RUN npm install
+
+COPY editor ./editor
+COPY shared ./shared
+
+WORKDIR /app/editor
+
+RUN npm run build
+
+EXPOSE 5173
+
+CMD ["npm", "run", "preview"]
