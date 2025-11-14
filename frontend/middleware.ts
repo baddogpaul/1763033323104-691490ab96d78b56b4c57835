@@ -12,8 +12,9 @@ export async function middleware(req: NextRequest) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5000);
 
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.PAYLOAD_PUBLIC_URL || "http://localhost:3001";
     const tenantRes = await fetch(
-      `${process.env.PAYLOAD_PUBLIC_URL || "http://localhost:3000"}/api/tenant?domain=${host}`,
+      `${apiUrl}/api/tenant?domain=${host}`,
       {
         signal: controller.signal,
         headers: {
