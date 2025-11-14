@@ -1,9 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  images: {
-    domains: ['localhost', 'images.pexels.com', 'images.unsplash.com'],
-  },
-}
+  transpilePackages: ['school-cms-shared'],
+};
 
-export default nextConfig
+module.exports = nextConfig;

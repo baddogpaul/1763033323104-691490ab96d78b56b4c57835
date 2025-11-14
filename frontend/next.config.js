@@ -1,16 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  images: {
-    domains: ["localhost", "images.unsplash.com", "images.pexels.com"],
-  },
-  async rewrites() {
-    return [
-      {
-        source: "/api/:path*",
-        destination: `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000"}/api/:path*`,
-      },
-    ];
-  },
+  reactStrictMode: true,
+  transpilePackages: ['school-cms-shared'],
 };
 
 module.exports = nextConfig;

@@ -4,6 +4,10 @@
   "type": "module",
   "main": "index.ts",
   "types": "index.ts",
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist"
+  },
   "dependencies": {},
   "devDependencies": {
     "typescript": "^5.1.6"
