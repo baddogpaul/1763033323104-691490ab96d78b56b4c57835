@@ -10,13 +10,13 @@
     "backend"
   ],
   "scripts": {
-    "dev": "turbo run dev",
-    "build": "turbo run build",
-    "start": "turbo run start",
-    "lint": "turbo run lint"
-  },
-  "devDependencies": {
-    "turbo": "^2.3.3"
+    "dev": "npm run dev --workspaces --if-present",
+    "dev:frontend": "npm run dev --workspace=frontend",
+    "dev:admin": "npm run dev --workspace=admin-dashboard",
+    "dev:editor": "npm run dev --workspace=editor",
+    "dev:backend": "npm run dev --workspace=backend",
+    "build": "npm run build --workspaces --if-present",
+    "install:all": "npm install"
   },
   "engines": {
     "node": ">=18.0.0"
