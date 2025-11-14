@@ -1,14 +1,15 @@
 import React from "react";
-import { TextBlock as TextBlockType } from "../../shared/types/BlockTypes";
-import { useTheme } from "../theme/ThemeProvider";
 
 interface TextBlockProps {
-  block: TextBlockType;
+  block: {
+    blockType: string;
+    content: string;
+    alignment?: "left" | "center" | "right";
+  };
   theme?: any;
 }
 
 export default function TextBlock({ block, theme }: TextBlockProps) {
-  const activeTheme = useTheme();
   const { content, alignment = "left" } = block;
 
   const alignmentClass = {
@@ -23,10 +24,7 @@ export default function TextBlock({ block, theme }: TextBlockProps) {
         <div className={`text-content ${alignmentClass}`}>
           <p 
             className="text-body text-lg leading-relaxed whitespace-pre-wrap"
-            style={{ 
-              color: activeTheme.colors.text,
-              fontFamily: activeTheme.fonts.body,
-            }}
+            style={{ color: theme?.colors?.text || "#1f2937" }}
           >
             {content}
           </p>

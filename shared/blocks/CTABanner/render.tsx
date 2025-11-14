@@ -1,42 +1,34 @@
 import React from "react";
-import { CTABannerBlock as CTABannerBlockType } from "../../types/BlockTypes";
-import { useTheme } from "../../../frontend/components/theme/ThemeProvider";
 
 interface CTABannerBlockProps {
-  block: CTABannerBlockType;
+  block: {
+    blockType: string;
+    heading: string;
+    description?: string;
+    ctaText: string;
+    ctaLink?: string;
+  };
   theme?: any;
 }
 
-export default function CTABannerBlock({ block }: CTABannerBlockProps) {
-  const theme = useTheme();
-  const { text, buttonText, buttonLink } = block;
+export default function CTABannerBlock({ block, theme }: CTABannerBlockProps) {
+  const { heading, description, ctaText, ctaLink } = block;
 
   return (
     <section 
-      className="cta-banner-block py-12 px-6"
-      style={{ 
-        backgroundColor: theme.colors.primary,
-        padding: `${theme.spacing.lg} ${theme.spacing.md}`,
-      }}
+      className="cta-banner-block py-20 px-6"
+      style={{ backgroundColor: theme?.colors?.primary || "#3b82f6" }}
     >
-      <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-        <h3 
-          className="text-2xl md:text-3xl font-bold text-white"
-          style={{ fontFamily: theme.fonts.heading }}
-        >
-          {text}
-        </h3>
+      <div className="max-w-4xl mx-auto text-center">
+        <h2 className="text-4xl font-bold text-white mb-4">{heading}</h2>
+        {description && (
+          <p className="text-xl text-white/90 mb-8">{description}</p>
+        )}
         <a
-          href={buttonLink}
-          className="inline-block px-8 py-3 bg-white font-semibold hover:opacity-90 transition-opacity"
-          style={{
-            color: theme.colors.primary,
-            fontFamily: theme.fonts.body,
-            borderRadius: theme.radius.medium,
-            padding: `${theme.spacing.sm} ${theme.spacing.lg}`,
-          }}
+          href={ctaLink || "#"}
+          className="inline-block px-8 py-4 bg-white text-gray-900 font-semibold rounded-lg hover:bg-gray-100 transition-colors"
         >
-          {buttonText}
+          {ctaText}
         </a>
       </div>
     </section>

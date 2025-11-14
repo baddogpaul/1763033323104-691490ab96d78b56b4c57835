@@ -1,90 +1,51 @@
 import React from "react";
-import { EventsListBlock as EventsListBlockType } from "../../types/BlockTypes";
-import { useTheme } from "../../../frontend/components/theme/ThemeProvider";
+
+interface Event {
+  title: string;
+  date: string;
+  time?: string;
+  location?: string;
+  description?: string;
+}
 
 interface EventsListBlockProps {
-  block: EventsListBlockType;
+  block: {
+    blockType: string;
+    heading?: string;
+    events: Event[];
+  };
   theme?: any;
 }
 
-export default function EventsListBlock({ block }: EventsListBlockProps) {
-  const theme = useTheme();
-  const { limit, dateRange } = block;
-
-  // TODO: Fetch events from backend based on limit and dateRange
-  const events = [
-    { id: 1, title: "School Assembly", date: "2024-02-20", time: "9:00 AM", location: "Main Hall" },
-    { id: 2, title: "Parent-Teacher Meeting", date: "2024-02-25", time: "3:00 PM", location: "Classrooms" },
-    { id: 3, title: "Sports Day", date: "2024-03-05", time: "10:00 AM", location: "Stadium" },
-  ].slice(0, limit);
-
-  const heading = dateRange === "upcoming" ? "Upcoming Events" : dateRange === "past" ? "Past Events" : "All Events";
+export default function EventsListBlock({ block, theme }: EventsListBlockProps) {
+  const { heading, events } = block;
 
   return (
-    <section 
-      className="events-list-block py-16 px-6"
-      style={{ padding: `${theme.spacing.xl} ${theme.spacing.lg}` }}
-    >
-      <div className="max-w-7xl mx-auto">
-        <h2 
-          className="text-3xl font-bold mb-8"
-          style={{ 
-            fontFamily: theme.fonts.heading,
-            color: theme.colors.text,
-            marginBottom: theme.spacing.lg,
-          }}
-        >
-          {heading}
-        </h2>
-        <div className="space-y-4">
-          {events.map((event) => (
-            <div 
-              key={event.id}
-              className="event-item flex gap-4"
-              style={{
-                backgroundColor: theme.colors.surface,
-                padding: theme.spacing.md,
-                borderRadius: theme.radius.medium,
-              }}
-            >
-              <div 
-                className="event-date text-center"
-                style={{
-                  backgroundColor: theme.colors.primary,
-                  color: "white",
-                  padding: theme.spacing.sm,
-                  borderRadius: theme.radius.small,
-                  minWidth: "80px",
-                }}
-              >
-                <div className="text-2xl font-bold">
-                  {new Date(event.date).getDate()}
-                </div>
-                <div className="text-sm">
-                  {new Date(event.date).toLocaleString('default', { month: 'short' })}
-                </div>
-              </div>
-              <div className="flex-1">
-                <h3 
-                  className="text-xl font-bold mb-1"
-                  style={{ 
-                    fontFamily: theme.fonts.heading,
-                    color: theme.colors.text,
-                  }}
-                >
+    <section className="events-list-block py-16 px-6">
+      <div className="max-w-4xl mx-auto">
+        {heading && (
+          <h2 className="text-3xl font-bold text-center mb-12" style={{ color: theme?.colors?.text }}>
+            {heading}
+          </h2>
+        )}
+        <div className="space-y-6">
+          {events.map((event, index) => (
+            <div key={index} className="event-item bg-white rounded-lg shadow-md p-6">
+              <div className="flex justify-between items-start mb-3">
+                <h3 className="text-xl font-semibold" style={{ color: theme?.colors?.text }}>
                   {event.title}
                 </h3>
-                <p 
-                  className="text-sm"
-                  style={{ 
-                    fontFamily: theme.fonts.body,
-                    color: theme.colors.text,
-                    opacity: 0.7,
-                  }}
-                >
-                  {event.time} • {event.location}
-                </p>
+                <span className="text-sm text-gray-500">{event.date}</span>
               </div>
+              {event.time && (
+                <p className="text-gray-600 mb-2">Time: {event.time}</p>
+              )}
+              {event.location && (
+                <p className="text-gray-600 mb-2">Location: {event.location}</p>
+              )}
+              {event.description && (
+                <p className="text-gray-600">{event.description}</p>
+              )}
             </div>
           ))}
         </div>

@@ -1,14 +1,21 @@
 import React from "react";
-import { GalleryBlock as GalleryBlockType } from "../../shared/types/BlockTypes";
-import { useTheme } from "../theme/ThemeProvider";
+
+interface GalleryImage {
+  image: string | { url: string };
+  alt?: string;
+  caption?: string;
+}
 
 interface GalleryBlockProps {
-  block: GalleryBlockType;
+  block: {
+    blockType: string;
+    images: GalleryImage[];
+    columns?: number;
+  };
   theme?: any;
 }
 
 export default function GalleryBlock({ block, theme }: GalleryBlockProps) {
-  const activeTheme = useTheme();
   const { images, columns = 3 } = block;
 
   return (
@@ -20,27 +27,24 @@ export default function GalleryBlock({ block, theme }: GalleryBlockProps) {
             gridTemplateColumns: `repeat(${columns}, 1fr)`,
           }}
         >
-          {images.map((item, index) => (
-            <div key={index} className="gallery-item">
-              <img
-                src={typeof item.image === "string" ? item.image : item.image?.url}
-                alt={item.alt || `Gallery image ${index + 1}`}
-                className="gallery-image w-full h-64 object-cover"
-                style={{ borderRadius: activeTheme.radius.large }}
-              />
-              {item.caption && (
-                <p 
-                  className="mt-2 text-sm text-gray-600"
-                  style={{ 
-                    marginTop: activeTheme.spacing.sm,
-                    fontFamily: activeTheme.fonts.body,
-                  }}
-                >
-                  {item.caption}
-                </p>
-              )}
-            </div>
-          ))}
+          {images.map((item, index) => {
+            const imageUrl = typeof item.image === "string" 
+              ? item.image 
+              : item.image?.url;
+
+            return (
+              <div key={index} className="gallery-item">
+                <img
+                  src={imageUrl}
+                  alt={item.alt || `Gallery image ${index + 1}`}
+                  className="gallery-image w-full h-64 object-cover rounded-lg"
+                />
+                {item.caption && (
+                  <p className="mt-2 text-sm text-gray-600">{item.caption}</p>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

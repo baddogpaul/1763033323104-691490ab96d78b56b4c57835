@@ -1,57 +1,36 @@
 import React from "react";
-import { SplitBlock as SplitBlockType } from "../../types/BlockTypes";
-import { useTheme } from "../../../frontend/components/theme/ThemeProvider";
 
 interface SplitBlockProps {
-  block: SplitBlockType;
+  block: {
+    blockType: string;
+    heading: string;
+    content: string;
+    image?: string | { url: string };
+    imagePosition?: "left" | "right";
+  };
   theme?: any;
 }
 
-export default function SplitBlock({ block }: SplitBlockProps) {
-  const theme = useTheme();
-  const { image, headline, body, imagePosition } = block;
+export default function SplitBlock({ block, theme }: SplitBlockProps) {
+  const { heading, content, image, imagePosition = "right" } = block;
 
-  // Determine flex direction based on imagePosition
-  const flexDirection = imagePosition === "right" ? "md:flex-row-reverse" : "md:flex-row";
+  const imageUrl = typeof image === "string" ? image : image?.url;
 
   return (
-    <section 
-      className="split-block py-16 px-6"
-      style={{ padding: `${theme.spacing.xl} ${theme.spacing.lg}` }}
-    >
+    <section className="split-block py-16 px-6">
       <div className="max-w-7xl mx-auto">
-        <div className={`flex flex-col ${flexDirection} gap-8 items-center`}>
-          <div className="flex-1">
-            {image && (
-              <img
-                src={typeof image === "string" ? image : image?.url}
-                alt={headline}
-                className="w-full h-auto"
-                style={{ borderRadius: theme.radius.large }}
-              />
-            )}
-          </div>
-          <div className="flex-1">
-            <h2 
-              className="text-3xl md:text-4xl font-bold mb-4"
-              style={{ 
-                fontFamily: theme.fonts.heading,
-                color: theme.colors.text,
-                marginBottom: theme.spacing.md,
-              }}
-            >
-              {headline}
+        <div className={`grid md:grid-cols-2 gap-12 items-center ${imagePosition === "left" ? "flex-row-reverse" : ""}`}>
+          <div>
+            <h2 className="text-3xl font-bold mb-4" style={{ color: theme?.colors?.text }}>
+              {heading}
             </h2>
-            <p 
-              className="text-lg leading-relaxed"
-              style={{ 
-                fontFamily: theme.fonts.body,
-                color: theme.colors.text,
-              }}
-            >
-              {body}
-            </p>
+            <p className="text-lg text-gray-600 leading-relaxed">{content}</p>
           </div>
+          {imageUrl && (
+            <div>
+              <img src={imageUrl} alt={heading} className="w-full rounded-lg shadow-lg" />
+            </div>
+          )}
         </div>
       </div>
     </section>
