@@ -1,12 +1,9 @@
 {
   "name": "school-cms-platform",
-  "private": true,
   "version": "1.0.0",
+  "private": true,
   "workspaces": [
-    "backend",
-    "frontend",
-    "editor",
-    "shared"
+    "frontend"
   ],
   "scripts": {
     "dev": "turbo run dev",
