@@ -1,5 +1,5 @@
 {
-  "name": "multi-tenant-monorepo",
+  "name": "multi-tenant-school-cms",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -9,7 +9,7 @@
     "clean": "turbo run clean"
   },
   "devDependencies": {
-    "turbo": "^2.0.0"
+    "turbo": "^2.3.3"
   },
   "packageManager": "pnpm@9.0.0",
   "engines": {
