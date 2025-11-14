@@ -1,13 +1,28 @@
 {
-  "name": "school-cms-monorepo",
-  "version": "1.0.0",
+  "$schema": "https://turbo.build/schema.json",
+  "name": "multi-tenant-monorepo",
   "private": true,
+  "workspaces": [
+    "frontend",
+    "admin-dashboard",
+    "editor",
+    "backend",
+    "shared"
+  ],
   "scripts": {
-    "dev": "pnpm --filter school-cms-frontend dev",
-    "build": "pnpm -r build",
-    "start": "pnpm -r start"
+    "dev": "turbo run dev --parallel",
+    "dev:frontend": "turbo run dev --filter=frontend",
+    "dev:backend": "turbo run dev --filter=backend",
+    "dev:admin": "turbo run dev --filter=admin-dashboard",
+    "dev:editor": "turbo run dev --filter=editor",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "clean": "turbo run clean"
   },
   "devDependencies": {
-    "turbo": "^1.10.12"
+    "turbo": "latest"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   }
 }

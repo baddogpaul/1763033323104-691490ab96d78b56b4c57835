@@ -1,28 +1,14 @@
 {
-  "name": "school-cms-backend",
+  "name": "backend",
   "version": "1.0.0",
-  "description": "Multi-tenant school CMS backend with Stripe and GoCardless billing",
-  "main": "src/server.ts",
+  "type": "module",
   "scripts": {
-    "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
-    "build": "tsc",
-    "start": "node dist/server.js"
+    "dev": "node server.js",
+    "start": "node server.js"
   },
   "dependencies": {
-    "payload": "^3.17.0",
-    "express": "^4.21.2",
-    "dotenv": "^16.4.7",
+    "express": "^4.18.2",
     "cors": "^2.8.5",
-    "stripe": "^17.6.0",
-    "gocardless-nodejs": "^3.22.0",
-    "@payloadcms/db-postgres": "^0.8.10",
-    "@payloadcms/richtext-slate": "^1.5.2"
-  },
-  "devDependencies": {
-    "@types/express": "^5.0.0",
-    "@types/node": "^22.10.5",
-    "@types/cors": "^2.8.17",
-    "ts-node-dev": "^2.0.0",
-    "typescript": "^5.7.3"
+    "dotenv": "^16.0.3"
   }
 }
