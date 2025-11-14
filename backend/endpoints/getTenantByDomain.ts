@@ -1,13 +1,15 @@
-import { PayloadRequest } from "payload/types";
+import { Request, Response } from "express";
 import payload from "payload";
 
-export default async function getTenantByDomain(req: PayloadRequest, res) {
+export default async function getTenantByDomain(req: Request, res: Response) {
   try {
     const domain = req.query.domain as string;
 
     if (!domain) {
       return res.status(400).json({ error: "Domain parameter is required" });
     }
+
+    console.log(`Looking up tenant for domain: ${domain}`);
 
     const schools = await payload.find({
       collection: "schools",
@@ -20,6 +22,7 @@ export default async function getTenantByDomain(req: PayloadRequest, res) {
     });
 
     if (schools.docs.length === 0) {
+      console.log(`No school found for domain: ${domain}`);
       return res.status(404).json({ error: "School not found for domain" });
     }
 

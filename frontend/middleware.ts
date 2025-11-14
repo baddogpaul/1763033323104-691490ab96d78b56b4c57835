@@ -9,12 +9,24 @@ export async function middleware(req: NextRequest) {
   const host = req.headers.get("host");
 
   try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+
     const tenantRes = await fetch(
-      `${process.env.PAYLOAD_PUBLIC_URL || "http://localhost:3000"}/api/tenant?domain=${host}`
+      `${process.env.PAYLOAD_PUBLIC_URL || "http://localhost:3000"}/api/tenant?domain=${host}`,
+      {
+        signal: controller.signal,
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
     );
 
+    clearTimeout(timeoutId);
+
     if (!tenantRes.ok) {
-      return NextResponse.rewrite(new URL("/not-found", req.url));
+      console.error(`Tenant lookup failed: ${tenantRes.status}`);
+      return NextResponse.next();
     }
 
     const tenant = await tenantRes.json();
@@ -22,11 +34,15 @@ export async function middleware(req: NextRequest) {
     const response = NextResponse.next();
     response.headers.set("x-tenant-id", tenant.id);
     response.headers.set("x-tenant-slug", tenant.slug);
-    response.headers.set("x-tenant-theme", JSON.stringify(tenant.theme));
+    response.headers.set("x-tenant-theme", JSON.stringify(tenant.theme || {}));
 
     return response;
   } catch (error) {
-    console.error("Middleware error:", error);
+    if (error.name === "AbortError") {
+      console.error("Tenant fetch timeout after 5 seconds");
+    } else {
+      console.error("Middleware error:", error);
+    }
     return NextResponse.next();
   }
 }

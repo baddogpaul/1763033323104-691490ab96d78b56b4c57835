@@ -2,6 +2,7 @@ import express from "express";
 import payload from "payload";
 import dotenv from "dotenv";
 import cors from "cors";
+import getTenantByDomain from "./endpoints/getTenantByDomain";
 
 dotenv.config();
 
@@ -18,6 +19,9 @@ const start = async () => {
       payload.logger.info(`Payload Admin URL: ${payload.getAdminURL()}`);
     },
   });
+
+  // Register custom tenant endpoint
+  app.get("/api/tenant", getTenantByDomain);
 
   app.listen(3000, () => {
     console.log("Backend server listening on port 3000");
