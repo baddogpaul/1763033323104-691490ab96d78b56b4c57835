@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
-import { X, ChevronDown, ChevronUp } from "lucide-react";
+import React from "react";
+import { X, ChevronDown } from "lucide-react";
+import { useState } from "react";
 
 interface NavigationItem {
   title: string;
@@ -21,13 +22,7 @@ interface MobileNavProps {
 }
 
 export default function MobileNav({ isOpen, onClose, navigation, theme }: MobileNavProps) {
-  const [expandedItems, setExpandedItems] = useState<number[]>([]);
-
-  const toggleExpanded = (index: number) => {
-    setExpandedItems((prev) =>
-      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
-    );
-  };
+  const [openSubmenu, setOpenSubmenu] = useState<number | null>(null);
 
   const getNavigationUrl = (item: NavigationItem): string => {
     if (item.type === "page" && item.page) {
@@ -47,18 +42,16 @@ export default function MobileNav({ isOpen, onClose, navigation, theme }: Mobile
   return (
     <>
       <div
-        className="fixed inset-0 bg-black bg-opacity-50 z-50"
+        className="fixed inset-0 bg-black/50 z-40 md:hidden"
         onClick={onClose}
-      />
+      ></div>
       <div
-        className="fixed top-0 right-0 bottom-0 w-80 max-w-full z-50 shadow-2xl overflow-y-auto"
-        style={{
-          backgroundColor: theme.colors.background,
-        }}
+        className="fixed right-0 top-0 bottom-0 w-4/5 max-w-sm z-50 md:hidden"
+        style={{ backgroundColor: theme.colors.background }}
       >
         <div className="flex items-center justify-between p-6 border-b" style={{ borderColor: theme.colors.surface }}>
           <h2
-            className="text-xl font-bold"
+            className="text-lg font-bold"
             style={{
               fontFamily: theme.fonts.heading,
               color: theme.colors.text,
@@ -72,63 +65,65 @@ export default function MobileNav({ isOpen, onClose, navigation, theme }: Mobile
         </div>
 
         <nav className="p-6">
-          {navigation.map((item, index) => (
-            <div key={index} className="mb-4">
-              {item.children && item.children.length > 0 ? (
-                <>
-                  <button
-                    onClick={() => toggleExpanded(index)}
-                    className="flex items-center justify-between w-full py-3 font-medium"
+          <div className="space-y-4">
+            {navigation.map((item, index) => (
+              <div key={index}>
+                {item.children && item.children.length > 0 ? (
+                  <>
+                    <button
+                      onClick={() => setOpenSubmenu(openSubmenu === index ? null : index)}
+                      className="flex items-center justify-between w-full font-medium"
+                      style={{
+                        fontFamily: theme.fonts.body,
+                        color: theme.colors.text,
+                      }}
+                    >
+                      {item.title}
+                      <ChevronDown
+                        className={`w-4 h-4 transition-transform ${
+                          openSubmenu === index ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+                    {openSubmenu === index && (
+                      <div className="mt-2 ml-4 space-y-2">
+                        {item.children.map((child, childIndex) => (
+                          <a
+                            key={childIndex}
+                            href={getNavigationUrl(child)}
+                            target={child.openInNewTab ? "_blank" : undefined}
+                            rel={child.openInNewTab ? "noopener noreferrer" : undefined}
+                            className="block py-2"
+                            style={{
+                              fontFamily: theme.fonts.body,
+                              color: theme.colors.text,
+                            }}
+                            onClick={onClose}
+                          >
+                            {child.title}
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <a
+                    href={getNavigationUrl(item)}
+                    target={item.openInNewTab ? "_blank" : undefined}
+                    rel={item.openInNewTab ? "noopener noreferrer" : undefined}
+                    className="block font-medium"
                     style={{
                       fontFamily: theme.fonts.body,
                       color: theme.colors.text,
                     }}
+                    onClick={onClose}
                   >
                     {item.title}
-                    {expandedItems.includes(index) ? (
-                      <ChevronUp className="w-5 h-5" />
-                    ) : (
-                      <ChevronDown className="w-5 h-5" />
-                    )}
-                  </button>
-                  {expandedItems.includes(index) && (
-                    <div className="ml-4 mt-2 space-y-2">
-                      {item.children.map((child, childIndex) => (
-                        <a
-                          key={childIndex}
-                          href={getNavigationUrl(child)}
-                          target={child.openInNewTab ? "_blank" : undefined}
-                          rel={child.openInNewTab ? "noopener noreferrer" : undefined}
-                          onClick={onClose}
-                          className="block py-2 hover:opacity-70 transition-opacity"
-                          style={{
-                            fontFamily: theme.fonts.body,
-                            color: theme.colors.text,
-                          }}
-                        >
-                          {child.title}
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </>
-              ) : (
-                <a
-                  href={getNavigationUrl(item)}
-                  target={item.openInNewTab ? "_blank" : undefined}
-                  rel={item.openInNewTab ? "noopener noreferrer" : undefined}
-                  onClick={onClose}
-                  className="block py-3 font-medium hover:opacity-70 transition-opacity"
-                  style={{
-                    fontFamily: theme.fonts.body,
-                    color: theme.colors.text,
-                  }}
-                >
-                  {item.title}
-                </a>
-              )}
-            </div>
-          ))}
+                  </a>
+                )}
+              </div>
+            ))}
+          </div>
         </nav>
       </div>
     </>

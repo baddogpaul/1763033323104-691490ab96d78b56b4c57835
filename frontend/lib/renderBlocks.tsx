@@ -2,15 +2,15 @@ import React from "react";
 import HeroBlock from "@/components/blocks/HeroBlock";
 import TextBlock from "@/components/blocks/TextBlock";
 import GalleryBlock from "@/components/blocks/GalleryBlock";
-import FeatureGridBlock from "../../shared/blocks/FeatureGrid/render";
-import SplitBlock from "../../shared/blocks/Split/render";
-import CTABannerBlock from "../../shared/blocks/CTABanner/render";
-import StaffListBlock from "../../shared/blocks/StaffList/render";
-import NewsListBlock from "../../shared/blocks/NewsList/render";
-import EventsListBlock from "../../shared/blocks/EventsList/render";
-import ContactSectionBlock from "../../shared/blocks/ContactSection/render";
+import FeatureGridBlock from "@/components/blocks/FeatureGridBlock";
+import SplitBlock from "@/components/blocks/SplitBlock";
+import CTABannerBlock from "@/components/blocks/CTABannerBlock";
+import StaffListBlock from "@/components/blocks/StaffListBlock";
+import NewsListBlock from "@/components/blocks/NewsListBlock";
+import EventsListBlock from "@/components/blocks/EventsListBlock";
+import ContactSectionBlock from "@/components/blocks/ContactSectionBlock";
 
-const registry = {
+const registry: Record<string, React.ComponentType<any>> = {
   hero: HeroBlock,
   text: TextBlock,
   gallery: GalleryBlock,
@@ -24,9 +24,22 @@ const registry = {
 };
 
 export default function renderBlocks(blocks: any[], theme?: any) {
+  if (!blocks || !Array.isArray(blocks)) {
+    return null;
+  }
+
   return blocks.map((block, i) => {
+    if (!block || !block.blockType) {
+      console.warn("Invalid block at index", i);
+      return null;
+    }
+
     const Component = registry[block.blockType];
-    if (!Component) return null;
+    if (!Component) {
+      console.warn(`No component found for block type: ${block.blockType}`);
+      return null;
+    }
+
     return <Component key={i} block={block} theme={theme} />;
   });
 }
