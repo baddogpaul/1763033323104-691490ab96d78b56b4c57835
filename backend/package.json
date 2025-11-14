@@ -4,7 +4,7 @@
   "description": "Multi-tenant school CMS backend with Stripe and GoCardless billing",
   "main": "src/server.ts",
   "scripts": {
-    "dev": "ts-node-dev src/server.ts",
+    "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js"
   },
