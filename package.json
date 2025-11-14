@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "frontend",
+    "admin-dashboard",
+    "editor",
+    "backend"
+  ],
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
@@ -12,12 +18,5 @@
   },
   "devDependencies": {
     "turbo": "^2.3.3"
-  },
-  "packageManager": "pnpm@8.15.0",
-  "workspaces": [
-    "frontend",
-    "admin-dashboard",
-    "editor",
-    "backend"
-  ]
+  }
 }
