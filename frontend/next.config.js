@@ -4,4 +4,4 @@ const nextConfig = {
   transpilePackages: ['school-cms-shared'],
 };
 
-module.exports = nextConfig;
+export default nextConfig;
