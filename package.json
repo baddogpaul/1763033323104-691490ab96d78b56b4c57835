@@ -9,7 +9,7 @@
     "shared"
   ],
   "scripts": {
-    "dev": "turbo run dev",
+    "dev": "turbo dev",
     "build": "turbo run build",
     "install:all": "pnpm install"
   },
