@@ -3,4 +3,3 @@ packages:
   - 'admin-dashboard'
   - 'editor'
   - 'backend'
-  - 'shared'
