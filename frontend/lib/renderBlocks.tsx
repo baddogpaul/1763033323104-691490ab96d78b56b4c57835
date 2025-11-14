@@ -1,14 +1,46 @@
 import React from "react";
-import HeroBlock from "@/components/blocks/HeroBlock";
-import TextBlock from "@/components/blocks/TextBlock";
-import GalleryBlock from "@/components/blocks/GalleryBlock";
-import FeatureGridBlock from "@/components/blocks/FeatureGridBlock";
-import SplitBlock from "@/components/blocks/SplitBlock";
-import CTABannerBlock from "@/components/blocks/CTABannerBlock";
-import StaffListBlock from "@/components/blocks/StaffListBlock";
-import NewsListBlock from "@/components/blocks/NewsListBlock";
-import EventsListBlock from "@/components/blocks/EventsListBlock";
-import ContactSectionBlock from "@/components/blocks/ContactSectionBlock";
+import dynamic from "next/dynamic";
+
+// Dynamic imports with loading states
+const HeroBlock = dynamic(() => import("@/components/blocks/HeroBlock"), {
+  loading: () => <div className="min-h-[400px] bg-gray-50 animate-pulse" />,
+});
+
+const TextBlock = dynamic(() => import("@/components/blocks/TextBlock"), {
+  loading: () => <div className="min-h-[200px] bg-gray-50 animate-pulse" />,
+});
+
+const GalleryBlock = dynamic(() => import("@/components/blocks/GalleryBlock"), {
+  loading: () => <div className="min-h-[300px] bg-gray-50 animate-pulse" />,
+});
+
+const FeatureGridBlock = dynamic(() => import("@/components/blocks/FeatureGridBlock"), {
+  loading: () => <div className="min-h-[400px] bg-gray-50 animate-pulse" />,
+});
+
+const SplitBlock = dynamic(() => import("@/components/blocks/SplitBlock"), {
+  loading: () => <div className="min-h-[300px] bg-gray-50 animate-pulse" />,
+});
+
+const CTABannerBlock = dynamic(() => import("@/components/blocks/CTABannerBlock"), {
+  loading: () => <div className="min-h-[200px] bg-gray-50 animate-pulse" />,
+});
+
+const StaffListBlock = dynamic(() => import("@/components/blocks/StaffListBlock"), {
+  loading: () => <div className="min-h-[400px] bg-gray-50 animate-pulse" />,
+});
+
+const NewsListBlock = dynamic(() => import("@/components/blocks/NewsListBlock"), {
+  loading: () => <div className="min-h-[400px] bg-gray-50 animate-pulse" />,
+});
+
+const EventsListBlock = dynamic(() => import("@/components/blocks/EventsListBlock"), {
+  loading: () => <div className="min-h-[400px] bg-gray-50 animate-pulse" />,
+});
+
+const ContactSectionBlock = dynamic(() => import("@/components/blocks/ContactSectionBlock"), {
+  loading: () => <div className="min-h-[400px] bg-gray-50 animate-pulse" />,
+});
 
 const registry: Record<string, React.ComponentType<any>> = {
   hero: HeroBlock,
