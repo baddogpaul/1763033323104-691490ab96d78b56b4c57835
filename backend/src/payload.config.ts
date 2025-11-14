@@ -2,64 +2,72 @@ import { buildConfig } from "payload/config";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { slateEditor } from "@payloadcms/richtext-slate";
 import path from "path";
-import { Schools } from "./collections/Schools";
-import { Users } from "./collections/Users";
-import { Pages } from "./collections/Pages";
-import { Themes } from "./collections/Themes";
-import { Media } from "./collections/Media";
-import { getAllBlockSchemas } from "./blocks/registry";
-import Billing from "../collections/Billing";
-import Invoices from "../collections/Invoices";
-import resolveTenant from "./endpoints/resolveTenant";
-import publish from "./endpoints/publish";
 
 export default buildConfig({
-  serverURL: process.env.PAYLOAD_PUBLIC_SERVER_URL || "http://localhost:3000",
   admin: {
-    user: Users.slug,
+    user: "users",
   },
-  editor: slateEditor({}),
   collections: [
-    Schools,
-    Users,
     {
-      ...Pages,
-      fields: Pages.fields.map((field) => {
-        if (field.name === "blocks") {
-          return {
-            ...field,
-            blocks: getAllBlockSchemas(),
-          };
-        }
-        return field;
-      }),
+      slug: "users",
+      auth: true,
+      fields: [
+        {
+          name: "name",
+          type: "text",
+          required: true,
+        },
+      ],
     },
-    Themes,
-    Billing,
-    Invoices,
-    Media,
+    {
+      slug: "tenants",
+      admin: {
+        useAsTitle: "name",
+      },
+      fields: [
+        {
+          name: "name",
+          type: "text",
+          required: true,
+        },
+        {
+          name: "slug",
+          type: "text",
+          required: true,
+          unique: true,
+        },
+        {
+          name: "domain",
+          type: "text",
+          required: true,
+          unique: true,
+        },
+        {
+          name: "theme",
+          type: "json",
+        },
+        {
+          name: "subscriptionTier",
+          type: "select",
+          options: [
+            { label: "Free", value: "free" },
+            { label: "Basic", value: "basic" },
+            { label: "Pro", value: "pro" },
+            { label: "Enterprise", value: "enterprise" },
+          ],
+          defaultValue: "free",
+        },
+      ],
+    },
   ],
+  editor: slateEditor({}),
+  secret: process.env.PAYLOAD_SECRET || "YOUR_SECRET_KEY",
   typescript: {
     outputFile: path.resolve(__dirname, "payload-types.ts"),
   },
-  graphQL: {
-    schemaOutputFile: path.resolve(__dirname, "generated-schema.graphql"),
-  },
   db: postgresAdapter({
     pool: {
-      connectionString: process.env.DATABASE_URI || "postgresql://localhost/schoolcms",
+      connectionString: process.env.DATABASE_URI,
     },
   }),
-  endpoints: [
-    {
-      path: "/resolve-tenant",
-      method: "post",
-      handler: resolveTenant,
-    },
-    {
-      path: "/publish",
-      method: "post",
-      handler: publish,
-    },
-  ],
 });

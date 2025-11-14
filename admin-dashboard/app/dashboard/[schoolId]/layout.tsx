@@ -1,16 +1,17 @@
 import React from "react";
 import Sidebar from "@/components/Sidebar";
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
   params,
 }: {
   children: React.ReactNode;
-  params: { schoolId: string };
+  params: Promise<{ schoolId: string }>;
 }) {
+  const { schoolId } = await params;
   return (
     <div className="flex min-h-screen">
-      <Sidebar schoolId={params.schoolId} />
+      <Sidebar schoolId={schoolId} />
       <main className="ml-64 flex-1 p-8 bg-gray-50">{children}</main>
     </div>
   );

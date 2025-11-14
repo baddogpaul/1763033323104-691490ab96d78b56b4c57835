@@ -12,7 +12,7 @@ export async function middleware(req: NextRequest) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.PAYLOAD_PUBLIC_URL || "http://localhost:3001";
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
     const tenantRes = await fetch(
       `${apiUrl}/api/tenant?domain=${host}`,
       {
@@ -27,6 +27,21 @@ export async function middleware(req: NextRequest) {
 
     if (!tenantRes.ok) {
       console.error(`Tenant lookup failed: ${tenantRes.status}`);
+      if (tenantRes.headers.get("content-type")?.includes("application/json")) {
+        const errorData = await tenantRes.json();
+        console.error("Error details:", errorData);
+      } else {
+        const errorText = await tenantRes.text();
+        console.error("Non-JSON response:", errorText.substring(0, 200));
+      }
+      return NextResponse.next();
+    }
+
+    const contentType = tenantRes.headers.get("content-type");
+    if (!contentType || !contentType.includes("application/json")) {
+      console.error(`Expected JSON but got: ${contentType}`);
+      const responseText = await tenantRes.text();
+      console.error("Response preview:", responseText.substring(0, 200));
       return NextResponse.next();
     }
 
