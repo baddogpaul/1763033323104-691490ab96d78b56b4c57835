@@ -2,6 +2,7 @@
 const nextConfig = {
   reactStrictMode: true,
   swcMinify: true,
+
   // Fix cross-origin warning
   experimental: {
     allowedDevOrigins: ['webcv-prod-856415.biela.dev'],
@@ -16,6 +17,16 @@ const nextConfig = {
   images: {
     domains: ['localhost', '127.0.0.1', 'webcv-prod-856415.biela.dev'],
     unoptimized: true,
+  },
+
+  // Proxy API requests from frontend → backend
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination: "http://localhost:3001/api/:path*", // backend server
+      },
+    ];
   },
 
   // Reduce compilation time
