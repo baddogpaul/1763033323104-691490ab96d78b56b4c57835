@@ -6,8 +6,9 @@ dotenv.config();
 
 const app = express();
 
-// Use environment port or fallback to 3001
-const PORT = process.env.PORT || 3001;
+// Hardcode dev port to avoid Biela forcing PORT=443
+const PORT = 3001;
+console.log("🛑 Ignoring Biela's PORT =", process.env.PORT);
 
 app.use(cors());
 app.use(express.json());
@@ -18,68 +19,41 @@ app.get("/api/health", (req, res) => {
     status: "ok",
     message: "Backend server is running",
     port: PORT,
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 });
 
-// Tenant lookup endpoint (mock data)
-app.get("/api/tenants/:domain", (req, res) => {
-  const { domain } = req.params;
+// Tenant lookup endpoint (this is what middleware expects: /api/tenant?domain=...)
+app.get("/api/tenant", (req, res) => {
+  const domain = req.query.domain;
+
   const tenants = {
-    "school1.localhost": {
+    "localhost:3000": {
       id: "school1",
-      name: "School One",
       slug: "school1",
-      domain: "school1.localhost"
+      theme: {},
     },
-    "school2.localhost": {
-      id: "school2",
-      name: "School Two",
-      slug: "school2",
-      domain: "school2.localhost"
-    }
+    // You can tweak this to match your actual preview host later
+    "webcv-prod-222383.biela.dev": {
+      id: "demo",
+      slug: "demo-school",
+      theme: {},
+    },
   };
 
-  const tenant = tenants[domain];
-  if (tenant) {
-    res.json(tenant);
-  } else {
-    res.status(404).json({ error: "Tenant not found" });
+  if (!domain) {
+    return res.status(400).json({ error: "domain is required" });
   }
+
+  const tenant = tenants[domain];
+
+  if (!tenant) {
+    return res.status(404).json({ error: "Tenant not found", domain });
+  }
+
+  res.json(tenant);
 });
 
-// Page lookup endpoint (mock data)
-app.get("/api/tenants/:tenant/pages/:slug", (req, res) => {
-  const { tenant, slug } = req.params;
-  res.json({
-    id: "1",
-    slug,
-    tenant,
-    title: `Page: ${slug}`,
-    content: {
-      blocks: []
-    }
-  });
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`✅ Backend server running at http://0.0.0.0:${PORT}`);
 });
-
-// Error handling middleware
-app.use((err, req, res, next) => {
-  console.error("Server error:", err);
-  res.status(500).json({ error: "Internal server error" });
-});
-
-// Start server
-const server = app.listen(PORT, () => {
-  console.log(`✅ Backend server running on port ${PORT}`);
-  console.log(`📍 Health check: http://localhost:${PORT}/api/health`);
-});
-
-// Graceful shutdown
-process.on("SIGTERM", () => {
-  console.log("SIGTERM signal received: closing HTTP server");
-  server.close(() => {
-    console.log("HTTP server closed");
-  });
-});
-
-export default app;
