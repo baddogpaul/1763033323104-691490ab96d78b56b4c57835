@@ -18,6 +18,7 @@ app.get("/api/health", (req, res) => {
     status: "ok",
     message: "Backend server is running",
     port: PORT,
+    timestamp: new Date().toISOString()
   });
 });
 
@@ -61,6 +62,24 @@ app.get("/api/tenants/:tenant/pages/:slug", (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`✅ Backend server running on port ${PORT}`);
+// Error handling middleware
+app.use((err, req, res, next) => {
+  console.error("Server error:", err);
+  res.status(500).json({ error: "Internal server error" });
 });
+
+// Start server
+const server = app.listen(PORT, () => {
+  console.log(`✅ Backend server running on port ${PORT}`);
+  console.log(`📍 Health check: http://localhost:${PORT}/api/health`);
+});
+
+// Graceful shutdown
+process.on("SIGTERM", () => {
+  console.log("SIGTERM signal received: closing HTTP server");
+  server.close(() => {
+    console.log("HTTP server closed");
+  });
+});
+
+export default app;
