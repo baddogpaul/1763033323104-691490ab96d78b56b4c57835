@@ -8,13 +8,45 @@ export const Users: CollectionConfig = {
     group: "Tenants",
   },
   access: {
-    read: () => true,
-    create: ({ req }) => req.user?.role === "admin",
-    update: ({ req, id }) => {
-      if (req.user?.role === "admin") return true;
-      return req.user?.id === id;
+    // Users can only see users from their own school (unless platform admin)
+    read: ({ req }) => {
+      if (!req.user) return false;
+      if (req.user.role === "admin") return true;
+
+      const schoolId = req.user.school?.id || req.user.school;
+      return {
+        school: {
+          equals: schoolId,
+        },
+      };
     },
-    delete: ({ req }) => req.user?.role === "admin",
+    // Only admins and school admins can create users
+    create: ({ req }) => {
+      const userRole = req.user?.role;
+      return userRole === "admin" || userRole === "school_admin";
+    },
+    // Users can update themselves, school admins can update users in their school
+    update: ({ req, id }) => {
+      if (!req.user) return false;
+      if (req.user.role === "admin") return true;
+      if (req.user.id === id) return true;
+
+      // School admins can update users in their school
+      if (req.user.role === "school_admin") {
+        return {
+          school: {
+            equals: req.user.school?.id || req.user.school,
+          },
+        };
+      }
+
+      return false;
+    },
+    // Only admins and school admins can delete users
+    delete: ({ req }) => {
+      const userRole = req.user?.role;
+      return userRole === "admin" || userRole === "school_admin";
+    },
   },
   fields: [
     {
@@ -27,11 +59,12 @@ export const Users: CollectionConfig = {
       name: "role",
       type: "select",
       required: true,
-      defaultValue: "editor",
+      defaultValue: "teacher",
       options: [
-        { label: "Admin", value: "admin" },
+        { label: "Platform Admin", value: "admin" },
         { label: "School Admin", value: "school_admin" },
-        { label: "Editor", value: "editor" },
+        { label: "Teacher", value: "teacher" },
+        { label: "Parent", value: "parent" },
       ],
       label: "User Role",
     },

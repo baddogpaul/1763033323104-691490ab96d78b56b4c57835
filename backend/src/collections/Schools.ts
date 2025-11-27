@@ -7,9 +7,39 @@ export const Schools: CollectionConfig = {
     group: "Tenants",
   },
   access: {
-    read: () => true,
+    // Platform admins and school admins can read schools
+    read: ({ req }) => {
+      if (!req.user) return false;
+      if (req.user.role === "admin") return true;
+
+      // School admins can see their own school
+      const schoolId = req.user.school?.id || req.user.school;
+      return {
+        id: {
+          equals: schoolId,
+        },
+      };
+    },
+    // Only platform admins can create schools
     create: ({ req }) => req.user?.role === "admin",
-    update: ({ req }) => req.user?.role === "admin",
+    // Platform admins have full access, school admins can update their own school
+    update: ({ req }) => {
+      if (!req.user) return false;
+      if (req.user.role === "admin") return true;
+
+      // School admins can update their own school
+      if (req.user.role === "school_admin") {
+        const schoolId = req.user.school?.id || req.user.school;
+        return {
+          id: {
+            equals: schoolId,
+          },
+        };
+      }
+
+      return false;
+    },
+    // Only platform admins can delete schools
     delete: ({ req }) => req.user?.role === "admin",
   },
   fields: [

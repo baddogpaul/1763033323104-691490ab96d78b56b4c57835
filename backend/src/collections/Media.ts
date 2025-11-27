@@ -10,7 +10,7 @@ export const Media: CollectionConfig = {
     mimeTypes: ["image/*"],
   },
   access: {
-    read: () => true,
+    read: tenantAccess,
     create: tenantAccess,
     update: tenantAccess,
     delete: tenantAccess,
