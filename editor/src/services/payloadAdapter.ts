@@ -1,6 +1,8 @@
 import axios from "axios";
 
-const API_URL = "http://localhost:3000";
+// Prefer same-origin API calls so this works in dev/prod without hardcoded ports.
+// Optionally override with VITE_API_URL (e.g. http://localhost:3001).
+const API_URL = (import.meta as any).env?.VITE_API_URL || "";
 
 export async function loadPage(pageId: string) {
   try {

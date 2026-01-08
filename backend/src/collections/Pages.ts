@@ -1,6 +1,8 @@
 import { CollectionConfig } from "payload/types";
 import { tenantAccess } from "../access/tenantAccess";
 import { addTenantHook } from "../hooks/addTenant";
+import validateBlocks from "../hooks/validateBlocks";
+import { getAllBlockSchemas } from "../../utils/blockRegistry";
 
 export const Pages: CollectionConfig = {
   slug: "pages",
@@ -15,7 +17,7 @@ export const Pages: CollectionConfig = {
     delete: tenantAccess,
   },
   hooks: {
-    beforeChange: [addTenantHook],
+    beforeChange: [addTenantHook, validateBlocks],
   },
   fields: [
     {
@@ -46,7 +48,21 @@ export const Pages: CollectionConfig = {
       name: "blocks",
       type: "blocks",
       label: "Page Blocks",
-      blocks: [],
+      blocks: getAllBlockSchemas(),
+    },
+    {
+      name: "html",
+      type: "textarea",
+      admin: {
+        description: "Raw HTML saved by the visual editor (legacy/fallback renderer).",
+      },
+    },
+    {
+      name: "css",
+      type: "textarea",
+      admin: {
+        description: "Raw CSS saved by the visual editor (legacy/fallback renderer).",
+      },
     },
     {
       name: "status",
