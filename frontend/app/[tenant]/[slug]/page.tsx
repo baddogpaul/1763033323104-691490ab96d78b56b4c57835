@@ -52,11 +52,22 @@ export default async function Page({ params }: { params: { tenant: string; slug:
   }
 
   const theme = tenantTheme ? JSON.parse(tenantTheme) : null;
+  const hasBlocks = Array.isArray(page.blocks) && page.blocks.length > 0;
+  const hasHtml = typeof (page as any).html === "string" && (page as any).html.trim().length > 0;
+  const pageHtml = hasHtml ? (page as any).html : "";
+  const pageCss = typeof (page as any).css === "string" ? (page as any).css : "";
 
   return (
     <ThemeProvider theme={theme as Theme}>
       <main>
-        {renderBlocks(page.blocks || [], theme)}
+        {hasBlocks ? (
+          renderBlocks(page.blocks || [], theme)
+        ) : hasHtml ? (
+          <>
+            {pageCss ? <style dangerouslySetInnerHTML={{ __html: pageCss }} /> : null}
+            <div dangerouslySetInnerHTML={{ __html: pageHtml }} />
+          </>
+        ) : null}
       </main>
     </ThemeProvider>
   );
